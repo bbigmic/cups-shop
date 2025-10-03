@@ -45,6 +45,10 @@ datasource db {
 }
 ```
 
+**WAŻNE:** Build script jest już skonfigurowany bez automatycznych migracji.  
+Migracje uruchamiasz **ręcznie** przez SQL editor (migration.sql + seed.sql).  
+Jeśli chcesz automatyczne migracje, zobacz `prisma/BASELINE_INSTRUCTIONS.md`
+
 ### Krok 3: Utwórz bazę danych
 
 **Opcja A: Vercel Postgres**
@@ -82,36 +86,30 @@ openssl rand -base64 32
 2. Vercel automatycznie wykryje Next.js
 3. Deploy! 🎉
 
-### Krok 6: Wypełnij bazę danych (pierwsza migracja)
+### Krok 6: Wypełnij bazę danych
 
-Po pierwszym deploy, uruchom seed w Vercel CLI lub przez API:
+**Opcja A: SQL Editor (ZALECANE - prostsze)**
+
+1. W panelu bazy danych (Vercel/Neon/Supabase) otwórz SQL Editor
+2. Uruchom `prisma/migrations/20250101000000_init/migration.sql`
+3. Uruchom `prisma/seed.sql`
+4. Gotowe! ✅
+
+**Opcja B: Przez Prisma CLI**
 
 ```bash
-# Lokalnie z połączeniem do produkcji:
-DATABASE_URL="<production-url>" npx prisma db seed
+# Ustaw DATABASE_URL na produkcję
+export DATABASE_URL="<production-url>"
+
+# Zastosuj migracje
+npx prisma migrate deploy
+
+# Wypełnij danymi (wymaga Node.js seed script)
+npx prisma db seed
 ```
 
-Lub stwórz endpoint API do seedowania (do jednorazowego użycia):
-
-```typescript
-// app/api/admin/seed/route.ts
-import { NextResponse } from 'next/server';
-import { prisma } from '@/lib/prisma';
-import bcrypt from 'bcryptjs';
-
-export async function POST(req: Request) {
-  const { secret } = await req.json();
-  
-  // Zabezpieczenie - usuń ten endpoint po pierwszym użyciu!
-  if (secret !== process.env.SEED_SECRET) {
-    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-  }
-
-  // Kod z seed.ts...
-  
-  return NextResponse.json({ success: true });
-}
-```
+**Uwaga o błędzie P3005:** Jeśli dostaniesz błąd "database schema is not empty",  
+zobacz `prisma/BASELINE_INSTRUCTIONS.md` dla rozwiązania.
 
 ---
 
