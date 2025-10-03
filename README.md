@@ -28,6 +28,8 @@ Nowoczesna platforma e-commerce do sprzedaży napojów zbudowana w Next.js 14 z 
 
 ## 📦 Instalacja
 
+### Development (SQLite - lokalne testy)
+
 1. Zainstaluj zależności:
 \`\`\`bash
 npm install
@@ -51,17 +53,41 @@ npm run dev
 
 5. Otwórz [http://localhost:3000](http://localhost:3000) w przeglądarce
 
+### Production (PostgreSQL - wdrożenie)
+
+1. **Utwórz bazę danych PostgreSQL** (Vercel, Neon, Supabase, Railway)
+
+2. **W SQL editorze uruchom po kolei:**
+   - `prisma/migrations/20250101000000_init/migration.sql` - tworzy tabele
+   - `prisma/seed.sql` - dodaje użytkowników i produkty
+
+3. **Pełna instrukcja:** Zobacz `prisma/SETUP_INSTRUCTIONS.md`
+
 ## 🔑 Dane testowe
 
-Po wypełnieniu bazy danych możesz się zalogować jako:
+Po wypełnieniu bazy danych (`seed.sql`) będziesz mieć:
 
-### Administrator:
+### 👥 Użytkownicy (3):
+
+**Administrator (pełny dostęp do /admin):**
 - Email: `admin@cupshop.pl`
 - Hasło: `admin123`
 
-### Użytkownik:
+**Użytkownik testowy:**
 - Email: `user@test.pl`
 - Hasło: `user123`
+
+**Dodatkowy użytkownik:**
+- Email: `anna@test.pl`
+- Hasło: `anna123`
+
+### ☕ Produkty (3):
+- Kawa Espresso - 12.99 zł (50 szt.)
+- Herbata Zielona - 9.99 zł (75 szt.)
+- Shake Czekoladowy - 15.99 zł (30 szt.)
+
+### 📦 Zamówienia:
+- 1 przykładowe zamówienie (status: DOSTARCZONE)
 
 ## 📁 Struktura projektu
 
@@ -100,11 +126,33 @@ new-shop/
 
 ## 🚀 Deployment
 
-Aplikacja jest gotowa do wdrożenia na platformie Vercel:
+Aplikacja jest gotowa do wdrożenia! **Zobacz szczegółową instrukcję w pliku [DEPLOYMENT.md](./DEPLOYMENT.md)**
 
-1. Zmień bazę danych z SQLite na PostgreSQL w `schema.prisma`
-2. Ustaw zmienne środowiskowe na Vercel
-3. Wdroż przez GitHub lub Vercel CLI
+### Szybki start:
+
+1. **Zmień bazę danych** z SQLite na PostgreSQL w `prisma/schema.prisma`:
+   ```prisma
+   datasource db {
+     provider = "postgresql"
+     url      = env("DATABASE_URL")
+   }
+   ```
+
+2. **Utwórz bazę danych** (Vercel Postgres / Neon / Supabase)
+
+3. **Ustaw zmienne środowiskowe**:
+   - `DATABASE_URL` - connection string do bazy
+   - `NEXTAUTH_SECRET` - wygeneruj: `openssl rand -base64 32`
+   - `NEXTAUTH_URL` - URL twojej aplikacji
+
+4. **Deploy na Vercel**:
+   ```bash
+   git push origin main
+   ```
+
+5. **Zastosuj migracje** (automatycznie przy build) i wypełnij bazę seedem
+
+📖 **Pełna instrukcja:** [DEPLOYMENT.md](./DEPLOYMENT.md)
 
 ## 📝 Licencja
 
