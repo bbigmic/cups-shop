@@ -1,0 +1,52 @@
+import { NextResponse } from 'next/server';
+import { getServerSession } from 'next-auth';
+import { authOptions } from '@/lib/auth';
+import { prisma } from '@/lib/prisma';
+import { z } from 'zod';
+
+const productSchema = z.object({
+  name: z.string().min(1, 'Nazwa jest wymagana'),
+  description: z.string().min(1, 'Opis jest wymagany'),
+  price: z.number().positive('Cena musi być większa od 0'),
+  image: z.string().url('Nieprawidłowy URL obrazu'),
+  stock: z.number().int().min(0, 'Ilość nie może być ujemna'),
+});
+
+export async function POST(req: Request) {
+  try {
+    const session = await getServerSession(authOptions);
+
+    if (!session || session.user.role !== 'ADMIN') {
+      return NextResponse.json(
+        { error: 'Brak autoryzacji' },
+        { status: 403 }
+      );
+    }
+
+    const body = await req.json();
+    const data = productSchema.parse(body);
+
+    const product = await prisma.product.create({
+      data,
+    });
+
+    return NextResponse.json(
+      { message: 'Produkt utworzony pomyślnie', product },
+      { status: 201 }
+    );
+  } catch (error) {
+    if (error instanceof z.ZodError) {
+      return NextResponse.json(
+        { error: error.errors[0].message },
+        { status: 400 }
+      );
+    }
+
+    console.error('Product creation error:', error);
+    return NextResponse.json(
+      { error: 'Wystąpił błąd podczas tworzenia produktu' },
+      { status: 500 }
+    );
+  }
+}
+
